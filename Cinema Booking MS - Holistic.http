@@ -1,0 +1,6 @@
+@Cinema_Booking_MS___Holistic_HostAddress = http://localhost:5091
+
+GET {{Cinema_Booking_MS___Holistic_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

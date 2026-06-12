@@ -1,0 +1,74 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# User-specific files
+*.user
+*.rsuser
+*.suo
+
+# Visual Studio
+.vs/
+
+# Rider
+.idea/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# ASP.NET Core user secrets
+secrets.json
+
+# Environment files
+.env
+.env.*
+
+# Publish output
+publish/
+
+# Test results
+TestResults/
+
+# NuGet
+*.nupkg
+*.snupkg
+
+# Entity Framework local database files
+*.mdf
+*.ldf
+
+# SQLite databases (optional)
+*.db
+*.db-shm
+*.db-wal
+
+# Generated files
+Generated/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Resharper
+_ReSharper*/
+*.DotSettings.user
+
+# Azure
+.publishsettings
+
+# Node.js (if your Web API project contains frontend assets)
+node_modules/
+dist/
+build/
+
+# Coverage reports
+coverage/
+*.coverage
+*.coveragexml
