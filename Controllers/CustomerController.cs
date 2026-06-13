@@ -28,34 +28,44 @@ namespace Cinema_Booking_MS___Holistic.Controllers
             if (dto == null)
                 return BadRequest("Invalid Data");
 
-
-            var allmovies = await _movieRepo.GetAllAsync();
-            var existedMovies = allmovies.Where(m => dto.MoviesIds.Contains(m.Id)).ToList();
-
-            if (existedMovies.Count() <= 0)
-                return NotFound("There aren't any movies with the Ids you have entered");
-
-
-            if (dto.Ticket == null)
-                return BadRequest("Must Add ticket info");
-
-            var tic = await _ticketRepo.GetTicketbySeatNumberAsync(dto.Ticket.SeatNumber);
-
-            if (tic != null)
-                return BadRequest("This Seat is Taken / Seat Number is Unique");
-
-            var customer = new Customer
+            Customer customer = new Customer
             {
                 Name = dto.Name,
                 Email = dto.Email,
-                Movies = existedMovies,
-                Ticket = new Ticket
-                {
-                    SeatNumber = dto.Ticket!.SeatNumber,
-                    Price = (existedMovies.Count() * 40),
-                    ShowTime = dto.Ticket.ShowTime,
-                }
             };
+
+
+            // The Customer Want to Select Movies (1, 5)
+            if (dto.MoviesIds.Count() > 0)
+            {
+                var allMovies = await _movieRepo.GetAllAsync();
+                var existedMovies = allMovies.Where(m => dto.MoviesIds.Contains(m.Id)).ToList();
+
+
+                if (existedMovies.Count() == 0)
+                    return BadRequest("There aren't any movies with the Ids you have entered");
+
+                customer.Movies = existedMovies;
+
+                if (dto.Ticket == null)
+                    return BadRequest("You Must create a ticket to book a movie");
+
+                var tick = await _ticketRepo.GetTicketbySeatNumberAsync(dto.Ticket.SeatNumber);
+
+                if (tick != null)
+                    return BadRequest("This Seat is Taken / Seat Number Must be Unique");
+
+                var ticket = new Ticket
+                {
+                    SeatNumber = dto.Ticket.SeatNumber,
+                    ShowTime = dto.Ticket.ShowTime,
+                    Price = 50
+                };
+
+                customer.Ticket = ticket;
+            }
+
+
 
             await _customerRepo.CreateAsync(customer);
             await _customerRepo.SaveChangesAsync();
@@ -75,17 +85,17 @@ namespace Cinema_Booking_MS___Holistic.Controllers
                 c.Id,
                 c.Name,
                 c.Email,
-                Movies = c.Movies.Select(m => new
+                Movies = c.Movies.Any() ? c.Movies.Select(m => new
                 {
                     m.Title,
                     m.Duration
-                }).ToList(),
-                Ticket = new
+                }).ToList() : null,
+                Ticket = c.Ticket != null ? new
                 {
                     c.Ticket!.Id,
                     c.Ticket.SeatNumber,
                     c.Ticket.ShowTime
-                }
+                } : null
             }).ToList();
 
 
@@ -101,41 +111,41 @@ namespace Cinema_Booking_MS___Holistic.Controllers
 
             var customer = await _customerRepo.GetCustomerDetailsByIdAsync(id);
 
-
             if (customer == null)
                 return NotFound($"Customer With Id {id} doesn't exist");
 
             customer.Name = dto.Name;
             customer.Email = dto.Email;
 
-
-            // Update the movies (optional)
-            if (dto.MoviesIds.Count() > 0)
+            if (dto.MoviesIds.Any())
             {
-                var allmovies = await _movieRepo.GetAllAsync();
-                var existedMovies = allmovies.Where(m => dto.MoviesIds.Contains(m.Id)).ToList();
+                var allMovies = await _movieRepo.GetAllAsync();
+                var existedMovies = allMovies.Where(m => dto.MoviesIds.Contains(m.Id)).ToList();
 
-                if (existedMovies.Count() <= 0)
-                    return NotFound("There aren't any movies with the Ids you have entered");
+
+                if (existedMovies.Count() == 0)
+                    return BadRequest("There aren't any movies with the Ids you have entered");
 
                 customer.Movies = existedMovies;
             }
-            
-            
 
-            // Update the Customer Ticket (optional)
             if (dto.Ticket != null)
             {
-                var tic = await _ticketRepo.GetTicketbySeatNumberAsync(dto.Ticket.SeatNumber);
 
-                if (tic != null)
-                    return BadRequest("This Seat is Taken / Seat Number is Unique");
+                var tick = await _ticketRepo.GetTicketbySeatNumberAsync(dto.Ticket.SeatNumber);
 
+                if (tick != null)
+                    return BadRequest("This Seat is Taken / Seat Number Must be Unique");
 
-                customer.Ticket.SeatNumber = dto.Ticket.SeatNumber;
+                var newTicket = new Ticket
+                {
+                    SeatNumber = dto.Ticket.SeatNumber,
+                    ShowTime = dto.Ticket.ShowTime,
+                    Price = 50
+                };
 
+                customer.Ticket = newTicket;
             }
-            
 
             _customerRepo.Update(customer);
             await _customerRepo.SaveChangesAsync();
